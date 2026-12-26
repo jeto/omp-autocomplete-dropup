@@ -16,7 +16,7 @@
  * painted by the `col` `omp.editor` role painter with the list as trailing
  * `covering` rows, the status panel (`col` `omp.status.panel`) drops its bar
  * while `term.placement.autocomplete` is set, and `FrameWriter.present` receives
- * every inline frame with the caret in viewport coordinates. When a painter is
+ * every frame with the caret in viewport (fullscreen: screen) coordinates. When a painter is
  * missing the dropdown renders stock.
  */
 import * as fs from "node:fs";
@@ -171,7 +171,7 @@ function wrapStatusPanel(original: Painter): Painter {
 }
 
 function drawList(frame: FramePlan): FramePlan {
-	if (frame.fullscreen || !frame.cursor) return frame;
+	if (!frame.cursor) return frame;
 	if (layout !== "stock") caretViewportRow = frame.cursor.row;
 	if (layout !== "overlay" || caretRow === undefined) return frame;
 	const top = frame.cursor.row - caretRow;
@@ -180,9 +180,10 @@ function drawList(frame: FramePlan): FramePlan {
 	const rows = ["", ...overlayRows.slice(start, end)];
 	const first = top - rows.length;
 	if (first < 0 || rows.length <= SEPARATOR) return frame;
-	const viewport = [...frame.viewport];
-	for (let i = 0; i < rows.length; i++) viewport[first + i] = rows[i]!;
-	return { ...frame, viewport };
+	// With `tui.screen: fullscreen` the whole screen, composer included, arrives as `fullscreen`.
+	const screen = [...(frame.fullscreen ?? frame.viewport)];
+	for (let i = 0; i < rows.length; i++) screen[first + i] = rows[i]!;
+	return frame.fullscreen ? { ...frame, fullscreen: screen } : { ...frame, viewport: screen };
 }
 
 const WRAPPED = Symbol.for("omp-autocomplete-dropup.wrapped");
