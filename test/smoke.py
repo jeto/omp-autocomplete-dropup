@@ -50,6 +50,8 @@ class Scenario:
     setup_keys: tuple[str, ...] = ()
     # A screen line that proves the setup keys ran.
     setup_line: str | None = None
+    # omp's `tui.screen` setting.
+    screen: str = "inline"
 
 
 SCENARIOS = [
@@ -58,6 +60,7 @@ SCENARIOS = [
     Scenario("filled-claude", 20, "claude", ("!!seq 1 60", "CR"), "60"),
     # Small terminal: the startup banner is partly in native scrollback above the live viewport.
     Scenario("scrollback-claude", 12, "claude"),
+    Scenario("fullscreen-claude", 20, "claude", ("!!seq 1 60", "CR"), "60", "fullscreen"),
 ]
 
 
@@ -148,7 +151,7 @@ class Terminal:
 def run(scenario: Scenario, config_dir: str) -> list[str]:
     config = os.path.join(config_dir, f"{scenario.name}.yml")
     with open(config, "w") as f:
-        f.write(f"composer:\n  shape: {scenario.shape}\nstartup:\n  setupWizard: false\n")
+        f.write(f"composer:\n  shape: {scenario.shape}\nstartup:\n  setupWizard: false\ntui:\n  screen: {scenario.screen}\n  scrollbar: false\n")
     term = Terminal(scenario.rows, ["--config", config])
     failures: list[str] = []
     try:
